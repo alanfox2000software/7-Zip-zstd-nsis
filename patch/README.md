@@ -15,9 +15,13 @@ through old commits or downloading replacement artwork again.
 - Sync performed: 7 December 2026
 - Resource snapshot: fork commit `5bcff0268a9d1da3f27b15afa813a709a31fa14d`
 
-The upstream history was merged, not replaced with a source dump. Upstream code,
-build changes and icon license notices were retained; conflicting archive icon
-binaries were resolved using this fork's existing Windows 11-style artwork.
+The source tree is pinned to this exact release tag, not upstream `master`.
+The earlier 26.06/master sync remains in Git history, but its newer code and build
+changes were removed from the working source in a follow-up commit without
+rewriting branch history. Relative to the selected tag, the only source/resource
+changes are the NSIS switch and this fork's existing icon artwork; the remaining
+additions are this patch package, its CI workflow and repository metadata/docs.
+Upstream icon license notices were retained.
 
 ## Contents
 

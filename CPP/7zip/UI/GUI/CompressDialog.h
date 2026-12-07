@@ -216,11 +216,11 @@ public:
   void SetNearestSelectComboBox(NWindows::NControl::CComboBox &comboBox, UInt32 value);
 
   void SetLevel2();
-  void SetLevel()
+  void SetLevel(bool withMethod=true)
   {
     SetLevel2();
     EnableMultiCombo(IDC_COMPRESS_LEVEL);
-    SetMethod();
+    if (withMethod) SetMethod();
   }
   
   void SetMethod2(int keepMethodId);
@@ -475,7 +475,7 @@ public:
     return CModalDialog::Create(SIZED_DIALOG(IDD_COMPRESS_OPTIONS), wndParent);
   }
 
-  COptionsDialog(CCompressDialog *cdLoc):
+  COptionsDialog(CCompressDialog *cdLoc Z7_lifetimebound):
       cd(cdLoc)
       // , TimePrec(0)
       {

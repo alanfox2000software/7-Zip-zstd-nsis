@@ -250,12 +250,12 @@ static const EMethodID g_7zMethods[] =
 
 static const EMethodID g_7zSfxMethods[] =
 {
-  kCopy,
   kLZMA,
   kLZMA2,
   kPPMd,
   kFLZMA2,
-  kZSTD
+  kZSTD,
+  kCopy
 };
 
 static const EMethodID g_ZipMethods[] =
@@ -1450,7 +1450,7 @@ bool CCompressDialog::OnCommand(unsigned code, unsigned itemID, LPARAM lParam)
       {
         Get_FormatOptions().ResetForLevelChange();
 
-        //SetMethod();
+        SetMethod(GetMethodID());
         MethodChanged();
         SetSolidBlockSize();
         SetNumThreads();
@@ -1798,6 +1798,21 @@ void CCompressDialog::SetMethod2(int keepMethodId)
   _auto_MethodId = -1;
   const CFormatInfo &fi = g_Formats[GetStaticFormatIndex()];
   const CArcInfoEx &ai = Get_ArcInfoEx();
+  // if level 0 - switch to raw copy method (if containers allows):
+  if (GetLevel() == 0 && !ai.Flags_HashHandler())
+  {
+    if ((ai.Is_7z() || ai.Is_Zip())) {
+      // if level 0 of method is not supported natively:
+      int m = keepMethodId != -1 ? keepMethodId : GetMethodID();
+      switch (m) {
+        case kBROTLI: // brotli has level 0 too
+        case -1:      // unknown (would be loaded from registry)
+        break;
+        default:
+          keepMethodId = kCopy;
+      }
+    }
+  }
   UString defaultMethod;
   int defaultLevel = 5;
   {
@@ -1823,12 +1838,7 @@ void CCompressDialog::SetMethod2(int keepMethodId)
       methodID = fi.MethodIDs[m];
       method = kMethodsNames[methodID];
       methodLong = kMethodsNamesLong[methodID];
-      if (is7z)
-      if (methodID == kCopy
-          || methodID == kDeflate
-          || methodID == kDeflate64
-          )
-        continue;
+      if (is7z && (methodID == kDeflate || methodID == kDeflate64)) continue;
     }
     else
     {
@@ -1880,6 +1890,9 @@ void CCompressDialog::SetMethod2(int keepMethodId)
     ComprMethodChanged();
     MethodChanged();
   }
+  if (GetMethodID() == kCopy) {
+    SetLevel(false);
+  }
 }
 
 void CCompressDialog::ComprMethodChanged()
@@ -1915,8 +1928,36 @@ void CCompressDialog::SetEncryptionMethod()
   const CArcInfoEx &ai = Get_ArcInfoEx();
   if (ai.Is_7z())
   {
+    const int index = FindRegistryFormat(ai.Name);
+    UString encryptionMethod;
+    if (index >= 0)
+    {
+      const NCompression::CFormatOptions &fo = m_RegistryInfo.Formats[index];
+      encryptionMethod = fo.EncryptionMethod;
+      encryptionMethod.RemoveChar(L'-');
+      encryptionMethod.RemoveChar(L'+');
+      encryptionMethod.MakeLower_Ascii();
+    }
     ComboBox_AddStringAscii(_encryptionMethod, "AES-256");
-    _encryptionMethod.SetCurSel(0);
+    ComboBox_AddStringAscii(_encryptionMethod, "XChaCha20");
+    ComboBox_AddStringAscii(_encryptionMethod, "XChaCha20-Poly1305");
+    ComboBox_AddStringAscii(_encryptionMethod, "AES+XChaCha20-Poly1305");
+    ComboBox_AddStringAscii(_encryptionMethod, "AES+XChaCha20+Ascon");
+    ComboBox_AddStringAscii(_encryptionMethod, "XChaCha20+AES+AEGIS");
+    int sel = 0;
+    if (encryptionMethod.IsEqualTo_Ascii_NoCase("xchacha20poly1305"))
+      sel = 2;
+    else if (encryptionMethod.IsEqualTo_Ascii_NoCase("xchacha20"))
+      sel = 1;
+    else if (encryptionMethod.IsEqualTo_Ascii_NoCase("aesxchacha20poly1305") || encryptionMethod.IsEqualTo_Ascii_NoCase("axp"))
+      sel = 3;
+    else if (encryptionMethod.IsEqualTo_Ascii_NoCase("aesxchacha20ascon") || encryptionMethod.IsEqualTo_Ascii_NoCase("axa"))
+      sel = 4;
+    else if (encryptionMethod.IsEqualTo_Ascii_NoCase("xchacha20aesaegis") || encryptionMethod.IsEqualTo_Ascii_NoCase("xaa"))
+      sel = 5;
+    else if (encryptionMethod.IsEqualTo_Ascii_NoCase("aes256"))
+      sel = 0;
+    _encryptionMethod.SetCurSel(sel);
     _default_encryptionMethod_Index = 0;
   }
   else if (ai.Is_Zip())
@@ -2005,6 +2046,7 @@ UString CCompressDialog::GetEncryptionMethodSpec()
   {
     _encryptionMethod.GetText(s);
     s.RemoveChar(L'-');
+    s.RemoveChar(L'+');
   }
   return s;
 }

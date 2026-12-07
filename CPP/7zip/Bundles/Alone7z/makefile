@@ -15,6 +15,7 @@ COMMON_OBJS = \
   $O\CRC.obj \
   $O\CrcReg.obj \
   $O\DynLimBuf.obj \
+  $O\MyWindows.obj \
   $O\IntToString.obj \
   $O\ListFileUtils.obj \
   $O\LzFindPrepare.obj \
@@ -30,6 +31,19 @@ COMMON_OBJS = \
   $O\Wildcard.obj \
   $O\XzCrc64Init.obj \
   $O\XzCrc64Reg.obj \
+  
+FASTLZMA2_OBJS = \
+  $O\dict_buffer.obj \
+  $O\fl2_common.obj \
+  $O\fl2_compress.obj \
+  $O\fl2_pool.obj \
+  $O\fl2_threading.obj \
+  $O\lzma2_enc.obj \
+  $O\radix_bitpack.obj \
+  $O\radix_mf.obj \
+  $O\radix_struct.obj \
+  $O\range_enc.obj \
+  $O\util.obj \
 
 WIN_OBJS = \
   $O\DLL.obj \
@@ -125,15 +139,29 @@ COMPRESS_OBJS = \
 CRYPTO_OBJS = \
   $O\7zAes.obj \
   $O\7zAesRegister.obj \
+  $O\7zKeyDerivation.obj \
+  $O\Aegis256.obj \
+  $O\Ascon.obj \
+  $O\Cascade.obj \
+  $O\CascadeRegister.obj \
+  $O\HkdfBlake2sp.obj \
+  $O\HmacSha256.obj \
+  $O\HmacSha512.obj \
   $O\MyAes.obj \
   $O\MyAesReg.obj \
+  $O\Pbkdf2HmacSha512.obj \
   $O\RandGen.obj \
+  $O\XChaCha20.obj \
+  $O\XChaCha20Register.obj \
+  $O\XChaCha20Poly1305.obj \
+  $O\XChaCha20Poly1305Register.obj \
 
 C_OBJS = \
   $O\7zStream.obj \
   $O\Alloc.obj \
   $O\Bcj2.obj \
   $O\Bcj2Enc.obj \
+  $O\Blake2s.obj \
   $O\Bra.obj \
   $O\Bra86.obj \
   $O\BraIA64.obj \
@@ -157,8 +185,8 @@ C_OBJS = \
 
 COMMON_OBJS = \
   $(COMMON_OBJS) \
-  $O/XXH32Reg.o \
-  $O/XXH64Reg.o \
+  $O/XXH32Reg.obj \
+  $O/XXH64Reg.obj \
 
 HASHES_OBJS = \
   $O\xxh_x86dispatch.obj \
@@ -178,6 +206,7 @@ HASHES_OBJS = \
 !include "../../LzFindOpt.mak"
 !include "../../LzmaDec.mak"
 !include "../../Sha256.mak"
+!include "../../Sha512.mak"
 !include "../../Sort.mak"
 
 !include "../../7zip.mak"

@@ -1,9 +1,6 @@
 
 name: Build binaries
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [workflow_dispatch, push, pull_request]
 
 jobs:
 
@@ -18,7 +15,7 @@ jobs:
             runner: ubuntu-latest
           - arch: arm64
             is_arm: true
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-26.04-arm
 
     runs-on: ${{ matrix.runner }}
 
@@ -40,10 +37,10 @@ jobs:
         CC="gcc" CXX="g++" OUTDIR="$PWD/build-gcc" ./build-lx.sh
     - name: Test with clang binary
       run: |
-        Z7_PATH="CPP/build-clang/7z" tclsh tests/7z-test.tcl -verbose tpsem
+        Z7_PATH="CPP/build-clang/7z" tclsh tests/7z-test.tcl -verbose tsem
     - name: Test with gcc binary
       run: |
-        Z7_PATH="CPP/build-gcc/7z" tclsh tests/7z-test.tcl -verbose tpsem
+        Z7_PATH="CPP/build-gcc/7z" tclsh tests/7z-test.tcl -verbose tsem
     - name: Upload Build Artifacts (gcc)
       uses: actions/upload-artifact@v6
       with:
@@ -54,6 +51,89 @@ jobs:
       with:
         path: ${{ github.workspace }}/CPP/build-clang/*
         name: linux-clang-${{ matrix.arch }}
+
+  macos:
+    name: macos (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: arm64
+            runner: macos-latest
+            makefile: cmpl_mac_arm64.mak
+            output_dir: m_arm64
+          - target: x64
+            runner: macos-latest
+            makefile: cmpl_mac_x64.mak
+            output_dir: m_x64
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      BUNDLE_PATH: "CPP/7zip/Bundles/Alone2"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Normalize line endings
+        run: find . -name "*.mak" -exec sed -i '' 's/\r$//' {} \;
+
+      - name: Build
+        run: |
+          cd ${{ env.BUNDLE_PATH }}
+          make_args=(-j$(sysctl -n hw.ncpu) -f ../../${{ matrix.makefile }})
+          make "${make_args[@]}" > build.log 2>&1 || { tail -100 build.log; exit 1; }
+
+      - name: Upload build log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: log-macos-clang-${{ matrix.target }}
+          path: ${{ env.BUNDLE_PATH }}/build.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Locate binary
+        id: locate
+        run: |
+          BIN_PATH="${{ env.BUNDLE_PATH }}/b/${{ matrix.output_dir }}/7zz"
+          if [ ! -f "$BIN_PATH" ]; then
+            echo "Error: Binary not found at $BIN_PATH"
+            tail -50 ${{ env.BUNDLE_PATH }}/build.log
+            exit 1
+          fi
+          echo "path=$(pwd)/$BIN_PATH" >> $GITHUB_OUTPUT
+
+      - name: Test prerequirements (Tcl 8.6)
+        run: |
+          brew install tcl-tk
+          BREW_TCL_BIN="$(brew --prefix tcl-tk)/bin"
+          echo "$BREW_TCL_BIN" >> $GITHUB_PATH
+
+      - name: Test
+        run: |
+          chmod +x "${{ steps.locate.outputs.path }}"
+          # "${{ steps.locate.outputs.path }}" b -md22 -mtic=31 -mmt2 -bt
+          Z7_PATH="${{ steps.locate.outputs.path }}" tclsh tests/7z-test.tcl -verbose tsem
+
+      - name: Package binary
+        id: package
+        run: |
+          PKG_NAME="7z-zstd-mac-${{ matrix.target }}"
+          mkdir -p package
+          cp "${{ steps.locate.outputs.path }}" package/7zz
+          chmod +x package/7zz
+          tar -cJf "${PKG_NAME}.tar.xz" -C package 7zz
+          echo "package=${PKG_NAME}.tar.xz" >> $GITHUB_OUTPUT
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: 7z-zstd-mac-${{ matrix.target }}
+          path: ${{ steps.package.outputs.package }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9
 
   windows:
 
@@ -88,7 +168,8 @@ jobs:
         with:
           msbuild-architecture: ${{ matrix.arch }}
 
-      - name: Find vcvarsall path (to init Developer Command Prompt at compile phase)
+      - name: Find vcvarsall path
+        # init Developer Command Prompt at compile phase:
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`vswhere -latest -property installationPath`) do (
@@ -114,7 +195,13 @@ jobs:
       - name: Compiling ${{ matrix.arch }}
         shell: cmd
         run: |
-          call "%VCVARSALL_PATH%" ${{ matrix.arch }}
+          :: fallback to VS2022 for arm64 due to bug in VS2026
+          if not "${{ matrix.arch }}" == "arm64" (
+            call "%VCVARSALL_PATH%" ${{ matrix.arch }}
+          ) else (
+            echo [INFO] ARM64 target detected. Forcing Visual Studio 2022 toolset workaround...
+            call "%VCVARSALL_PATH%" ${{ matrix.arch }} -vcvars_ver=14.4
+          )
           set WDIR=%cd%
           set PLATFORM=${{matrix.platform}}
           set SUBSYS=${{matrix.subsys}}
@@ -151,7 +238,7 @@ jobs:
           set OUTDIR=build\bin-%PLATFORM%
           if "${{matrix.darkmode}}" == "" set OUTDIR=%OUTDIR%-ndm
           set Z7_PATH=%OUTDIR%\7z.exe
-          tclsh tests\7z-test.tcl -verbose tpsem
+          tclsh tests\7z-test.tcl -verbose tsem
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v6

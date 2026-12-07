@@ -1,6 +1,16 @@
 
 # README
 
+## NSIS and Windows icon customizations in this fork
+
+This fork tracks [mcmilk/7-Zip-zstd](https://github.com/mcmilk/7-Zip-zstd) with
+NSIS script decompilation (`[NSIS].nsi`), Windows 11-style archive icons,
+high-definition application artwork, and cabinet self-extractor icons.
+See **[patch/README.md](patch/README.md)** for the upstream sync revision, reusable
+source patch and resources, application tool, and future-release instructions.
+
+---
+
 This is the Github Page of [7-Zip] ZS with support of additional Codecs. The library used therefore is located here: [Multithreading Library](https://github.com/mcmilk/zstdmt)
 
 You can install it in two ways:

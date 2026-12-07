@@ -1,0 +1,245 @@
+{
+  "upstream_repository": "https://github.com/mcmilk/7-Zip-zstd",
+  "upstream_commit": "c3a1dc5d257629e22f092cbd639263ea69f6a680",
+  "fork_resource_commit": "5bcff0268a9d1da3f27b15afa813a709a31fa14d",
+  "original_commits": {
+    "nsis": "e8e2a3dd4",
+    "archive": "247f51593",
+    "application": "7ef274366",
+    "sfx": "5225085ab"
+  },
+  "resources": [
+    {
+      "path": "C/Util/7zipInstall/7zip.ico",
+      "group": "application",
+      "sha256": "cfa64bd74f2c980da6f24530d27cc4c2c5e1a2ef5ae10c06485a7cd1ef3bbb6d"
+    },
+    {
+      "path": "C/Util/7zipUninstall/7zipUninstall.ico",
+      "group": "application",
+      "sha256": "d827d155884e463097ce93a05f03e1ca6fd54486e750cea3c8f7756e92b5c51d"
+    },
+    {
+      "path": "C/Util/SfxSetup/setup.ico",
+      "group": "sfx",
+      "sha256": "157b6ba2431aa2b592b718f2b2eeef697bfd545b425ed7b6aa3fa7e1ec0df49c"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/7z.ico",
+      "group": "archive",
+      "sha256": "981528436b992dd6940e1abddf6ad537c6b8f2ae0d8d09b30f499e32c42d9aa4"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/apfs.ico",
+      "group": "archive",
+      "sha256": "8467c7faf918826447f2627c7f687d25928b124ea3aa2120d3590c899771f643"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/apm.ico",
+      "group": "archive",
+      "sha256": "df328b050c4e2b74db5f51bda6d604433530605dec4a048db81c2b78c9d90268",
+      "create": true
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/arj.ico",
+      "group": "archive",
+      "sha256": "7dbeb51329a1875943d884d893372c7d4540491e056dc74005f771e2dfa91b9a"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/br.ico",
+      "group": "archive",
+      "sha256": "c1d84e6389a8dc05cf0750e43f7aeb7faeec13c11874c4579eda3bacef946029"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/bz2.ico",
+      "group": "archive",
+      "sha256": "32e85984c6ed9fcb2a68c8319f5b14cc0cded94f670271873cca11b3aafda7ad"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/cab.ico",
+      "group": "archive",
+      "sha256": "2c18351a9dec27fcb3d7c7a35b668957eb0c04f7ae0b10d3c7d6acbc8196df20"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/cpio.ico",
+      "group": "archive",
+      "sha256": "3552e23e46c82ef375da6d6a91c2c64ccdf7c425af774caa900562d8f44c5876"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/deb.ico",
+      "group": "archive",
+      "sha256": "79c0813c555029964c93aca855c1feaf8cd1221016048ce2f88bf90284ec22a9"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/dmg.ico",
+      "group": "archive",
+      "sha256": "6e3c4e52de37fc66448d56b58a3035836525d7d5afae858bdefb7fc581e9131e"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/fat.ico",
+      "group": "archive",
+      "sha256": "21ca38a5898c49ca0f2d0b104e383b9eb49afacf7a191bd6ec359d69926b220d"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/gz.ico",
+      "group": "archive",
+      "sha256": "d95b089cfc81c4ecc67334825a67875de437474dfec3d2063ecafae843c56d1d"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/hfs.ico",
+      "group": "archive",
+      "sha256": "e1e71576056828b100ed6a212f45f3afd73ff0b13ffe171f6a0a61928384ae10"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/iso.ico",
+      "group": "archive",
+      "sha256": "efbe2d97a6bb7063eeeed19f8a7a3846f32a7fb90e0914917c9ef6312c449688"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/lha.ico",
+      "group": "archive",
+      "sha256": "5dbd4fcddde59e12ac80cdab095d2611ff4b315e043ca5a39df4e2eb832e5ed5"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/liz.ico",
+      "group": "archive",
+      "sha256": "135ea5b98a86a1532339bb6c6be57b097eb328ea4719b07cce9aa9c30caaeab3"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/lz4.ico",
+      "group": "archive",
+      "sha256": "1645caa249a326a8fdf7eeaa7613fb6b325b854784d255679fb0612fa6b62794"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/lz5.ico",
+      "group": "archive",
+      "sha256": "d7e514fb18167be7fc514987c5b406bd09ed57381597199d331d6811610edeab"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/lzh.ico",
+      "group": "archive",
+      "sha256": "10263970ac87528cf7c7567c7c2d03f0d58f249c4d8ec8e0ea0c7f3cd7e8311f"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/lzma.ico",
+      "group": "archive",
+      "sha256": "27c8b8d49f4913bb46f4fdd2fd2853e891c667fbdfdb28125213fd851d49a46e"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/lzma2.ico",
+      "group": "archive",
+      "sha256": "ae4422d086a9901cb47c00ef73544c0e1a5d424e10cd54d204a21619f85608dc"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/ntfs.ico",
+      "group": "archive",
+      "sha256": "51c9bdb9ec24ac25902022f9acf22e84b1bc6f24fb208ca9a72dab8cc5a81330"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/rar.ico",
+      "group": "archive",
+      "sha256": "1c4787dfac0fae2bad1c395e77971eda60b4afaf9627c15ac761cbe3acc7edd8"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/rpm.ico",
+      "group": "archive",
+      "sha256": "cd1c8687722f44c251f41112ddf8305b22f02bf132197c9cbd6f3512e8ba50f6"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/sfs.ico",
+      "group": "archive",
+      "sha256": "07db16b2e924f51ba2c8672cc35eb860e5b8c611b70c01b38259e7038ee4706a",
+      "create": true
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/split.ico",
+      "group": "archive",
+      "sha256": "7c25b3e7910f60028a604b3507d56d86d974c47931ee12f5287cba955ae3e3a2"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/sqfs.ico",
+      "group": "archive",
+      "sha256": "1b2f107e18a45854394268ad27aa07426346844fd9d44605e565ff61ff593517"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/tar.ico",
+      "group": "archive",
+      "sha256": "3243d80529bb8d72c53845446f5d561f261521419d9efa4cd53681eb7117ceab"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/vhd.ico",
+      "group": "archive",
+      "sha256": "5d6f5aa09984f0f2aa15eec8369992a9b13da2f436f31cd3311a26d59dba3e38"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/wim.ico",
+      "group": "archive",
+      "sha256": "65394bac4b2c8a56f5246bb1b1c487145a6cf0817dded4fae6048005d25567a7"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/xar.ico",
+      "group": "archive",
+      "sha256": "cd29f93f45e4fd3523efd7a26cbb1c30177132a3ee7cb6bd75c07fd04e96c940"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/xz.ico",
+      "group": "archive",
+      "sha256": "64a8a5885a8a5b10c4afd3591532b5bf643437967fa4e0e2f5113a45ecda04d9"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/z.ico",
+      "group": "archive",
+      "sha256": "c006c4c8ed5b48546a90faca400caa2edf043072c5883f2b45a1ecc298dfb6a7"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/zip.ico",
+      "group": "archive",
+      "sha256": "616209f87b912020bb3d608ce7effd5ad7214d0ecdf34cbce34ff0b42688d5d9"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/zst.ico",
+      "group": "archive",
+      "sha256": "375c78d247425571e4ff6fc65397951d7db727b6e1c2fd23ddc608764409ed77"
+    },
+    {
+      "path": "CPP/7zip/Archive/Icons/zstd.ico",
+      "group": "archive",
+      "sha256": "6411118bbc5d6b60a10353273aab9167f2364a427d156dc2a1d4d9e7bbc4ce88"
+    },
+    {
+      "path": "CPP/7zip/Bundles/SFXCon/7z.ico",
+      "group": "sfx",
+      "sha256": "157b6ba2431aa2b592b718f2b2eeef697bfd545b425ed7b6aa3fa7e1ec0df49c"
+    },
+    {
+      "path": "CPP/7zip/Bundles/SFXSetup/setup.ico",
+      "group": "sfx",
+      "sha256": "157b6ba2431aa2b592b718f2b2eeef697bfd545b425ed7b6aa3fa7e1ec0df49c"
+    },
+    {
+      "path": "CPP/7zip/Bundles/SFXWin/7z.ico",
+      "group": "sfx",
+      "sha256": "157b6ba2431aa2b592b718f2b2eeef697bfd545b425ed7b6aa3fa7e1ec0df49c"
+    },
+    {
+      "path": "CPP/7zip/UI/Explorer/MenuLogo.bmp",
+      "group": "application",
+      "sha256": "f35d058e4d40543831f8cacfbbd2dc5851aace464b5ef20cd04ba630bd38f87a"
+    },
+    {
+      "path": "CPP/7zip/UI/FileManager/7zipLogo.ico",
+      "group": "application",
+      "sha256": "07da3000b71903bfee5107b4c5e93b9d7e8a232a901fa69104b4cd8fe45fda78"
+    },
+    {
+      "path": "CPP/7zip/UI/FileManager/FM.ico",
+      "group": "application",
+      "sha256": "cfa64bd74f2c980da6f24530d27cc4c2c5e1a2ef5ae10c06485a7cd1ef3bbb6d"
+    },
+    {
+      "path": "CPP/7zip/UI/GUI/FM.ico",
+      "group": "application",
+      "sha256": "cfa64bd74f2c980da6f24530d27cc4c2c5e1a2ef5ae10c06485a7cd1ef3bbb6d"
+    }
+  ]
+}

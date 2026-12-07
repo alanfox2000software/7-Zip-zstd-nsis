@@ -13,3 +13,9 @@
 **/x86-bin
 **/x64-bin
 **/arm64-bin
+
+# Local native builds and Python overlay checks
+/build/
+**/_o/
+__pycache__/
+*.pyc

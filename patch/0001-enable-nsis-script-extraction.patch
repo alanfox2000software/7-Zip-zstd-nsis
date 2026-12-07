@@ -1,0 +1,13 @@
+diff --git a/CPP/7zip/Archive/Nsis/NsisIn.h b/CPP/7zip/Archive/Nsis/NsisIn.h
+index 772f13fae..06655ca6a 100644
+--- a/CPP/7zip/Archive/Nsis/NsisIn.h
++++ b/CPP/7zip/Archive/Nsis/NsisIn.h
+@@ -18,7 +18,7 @@
+ /* If NSIS_SCRIPT is defined, it will decompile NSIS script to [NSIS].nsi file.
+    The code is much larger in that case. */
+  
+-// #define NSIS_SCRIPT
++#define NSIS_SCRIPT
+ 
+ namespace NArchive {
+ namespace NNsis {

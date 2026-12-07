@@ -1,4 +1,4 @@
-PROG = 7zFMa.exe
+PROG = 7zFM.exe
 
 CFLAGS = $(CFLAGS) -DZ7_EXTERNAL_CODECS
 

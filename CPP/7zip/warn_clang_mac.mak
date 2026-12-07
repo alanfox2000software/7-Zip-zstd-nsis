@@ -1,5 +1,4 @@
-CFLAGS_WARN = -Wall -Wextra
-
+CFLAGS_WARN = -Weverything -Wfatal-errors -Wno-poison-system-directories
 CXX_STD_FLAGS = -std=c++98
 CXX_STD_FLAGS = -std=c++11
 CXX_STD_FLAGS = -std=c++14

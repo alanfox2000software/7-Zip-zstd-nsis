@@ -1078,24 +1078,26 @@ static int MY_lstat(CFSTR path, struct stat *st, bool followLink)
 }
 
 
-/* if last character is path separator,
-   function returns name before last separator */
-static CFSTR Get_Name_from_Path(CFSTR path Z7_lifetimebound) throw()
+static const char *Get_Name_from_Path(CFSTR path) throw()
 {
-  CFSTR name = path;
+  size_t len = strlen(path);
+  if (len == 0)
+    return path;
+  const char *p = path + len - 1;
+  {
+    if (p == path)
+      return path;
+    p--;
+  }
   for (;;)
   {
-    const FChar c = *path++;
-    if (c == 0)
-      break;
+    char c = *p;
     if (IS_PATH_SEPAR(c))
-    {
-      if (*path == 0)
-        break;
-      name = path;
-    }
+      return p + 1;
+    if (p == path)
+      return path;
+    p--;
   }
-  return name;
 }
 
 

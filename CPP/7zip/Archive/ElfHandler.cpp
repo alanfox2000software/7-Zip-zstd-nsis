@@ -10,6 +10,7 @@
 
 #include "../../Windows/PropVariantUtils.h"
 
+#include "../Common/LimitedStreams.h"
 #include "../Common/ProgressUtils.h"
 #include "../Common/RegisterArc.h"
 #include "../Common/StreamUtils.h"
@@ -1215,16 +1216,19 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
   }
   RINOK(extractCallback->SetTotal(totalSize))
 
-  NCompress::CCopyCoderBase copyCoder;
-  CMyComPtr2_Create<ICompressProgressInfo, CLocalProgress> lps;
-  lps->Init(extractCallback, false);
+  totalSize = 0;
   UInt64 currentItemSize;
   
-  for (i = 0;; i++, lps->InSize += currentItemSize)
+  CMyComPtr2_Create<ICompressCoder, NCompress::CCopyCoder> copyCoder;
+  CMyComPtr2_Create<ICompressProgressInfo, CLocalProgress> lps;
+  lps->Init(extractCallback, false);
+  CMyComPtr2_Create<ISequentialInStream, CLimitedSequentialInStream> inStream;
+  inStream->SetStream(_inStream);
+
+  for (i = 0;; i++, totalSize += currentItemSize)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->OutSize = lps2->InSize;
-    RINOK(lps2->SetCur())
+    lps->InSize = lps->OutSize = totalSize;
+    RINOK(lps->SetCur())
     if (i >= numItems)
       break;
     const Int32 askMode = testMode ?
@@ -1251,9 +1255,10 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
         continue;
       RINOK(extractCallback->PrepareOperation(askMode))
       RINOK(InStream_SeekSet(_inStream, offset))
-      RINOK(copyCoder.Code(_inStream, outStream, &currentItemSize, lps))
+      inStream->Init(currentItemSize);
+      RINOK(copyCoder.Interface()->Code(inStream, outStream, NULL, NULL, lps))
     }
-    RINOK(extractCallback->SetOperationResult(copyCoder.TotalSize == currentItemSize ?
+    RINOK(extractCallback->SetOperationResult(copyCoder->TotalSize == currentItemSize ?
         NExtract::NOperationResult::kOK:
         NExtract::NOperationResult::kDataError))
   }

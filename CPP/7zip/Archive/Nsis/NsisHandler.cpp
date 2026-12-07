@@ -436,7 +436,7 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
     }
   }
 
-  RINOK(extractCallback->SetTotal(totalSize + solidPosMax))
+  extractCallback->SetTotal(totalSize + solidPosMax);
 
   CMyComPtr2_Create<ICompressProgressInfo, CLocalProgress> lps;
   lps->Init(extractCallback, !_archive.IsSolid);
@@ -476,15 +476,14 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
       curTotalPacked += curPacked,
       curTotalUnpacked += curUnpacked)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = curTotalPacked;
-    lps2->OutSize = curTotalUnpacked;
+    lps->InSize = curTotalPacked;
+    lps->OutSize = curTotalUnpacked;
     if (_archive.IsSolid)
-      lps2->OutSize += _archive.Decoder.StreamPos;
+      lps->OutSize += _archive.Decoder.StreamPos;
 
     curPacked = 0;
     curUnpacked = 0;
-    RINOK(lps2->SetCur())
+    RINOK(lps->SetCur())
 
     // RINOK(extractCallback->SetCompleted(&currentTotalSize))
     CMyComPtr<ISequentialOutStream> realOutStream;

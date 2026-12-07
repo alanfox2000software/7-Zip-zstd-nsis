@@ -1,1 +1,1 @@
-CFLAGS_WARN = -Wall -Wextra
+CFLAGS_WARN = -Weverything -Wfatal-errors -Wno-poison-system-directories

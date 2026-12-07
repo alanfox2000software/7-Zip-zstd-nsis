@@ -1108,23 +1108,22 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
     const UInt32 index = allFilesMode ? i : indices[i];
     totalSize += _items[index].GetSize();
   }
-  RINOK(extractCallback->SetTotal(totalSize))
-
-  NCompress::CCopyCoderBase copyCoder;
-  CMyComPtr2_Create<ICompressProgressInfo, CLocalProgress> lps;
-  lps->Init(extractCallback, false);
+  extractCallback->SetTotal(totalSize);
 
   totalSize = 0;
   
-  for (i = 0;; i++)
+  NCompress::CCopyCoder *copyCoderSpec = new NCompress::CCopyCoder();
+  CMyComPtr<ICompressCoder> copyCoder = copyCoderSpec;
+
+  CLocalProgress *lps = new CLocalProgress;
+  CMyComPtr<ICompressProgressInfo> progress = lps;
+  lps->Init(extractCallback, false);
+
+  for (i = 0; i < numItems; i++)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = lps2->OutSize = totalSize;
-    RINOK(lps2->SetCur())
-    if (i >= numItems)
-      break;
-    int opRes;
-    {
+    lps->InSize = totalSize;
+    lps->OutSize = totalSize;
+    RINOK(lps->SetCur())
     CMyComPtr<ISequentialOutStream> outStream;
     const Int32 askMode = testMode ?
         NExtract::NAskMode::kTest :
@@ -1142,19 +1141,19 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
 
     CMyComPtr<ISequentialInStream> inStream;
     const HRESULT hres = GetStream(index, &inStream);
-    opRes = NExtract::NOperationResult::kUnsupportedMethod;
+    int opRes = NExtract::NOperationResult::kUnsupportedMethod;
     if (hres != S_FALSE)
     {
       if (hres != S_OK)
         return hres;
-      RINOK(copyCoder.Code(inStream, outStream, NULL, lps))
+      RINOK(copyCoder->Code(inStream, outStream, NULL, NULL, progress))
       opRes = NExtract::NOperationResult::kDataError;
-      if (copyCoder.TotalSize == size)
+      if (copyCoderSpec->TotalSize == size)
         opRes = NExtract::NOperationResult::kOK;
-      else if (copyCoder.TotalSize < size)
+      else if (copyCoderSpec->TotalSize < size)
         opRes = NExtract::NOperationResult::kUnexpectedEnd;
     }
-    }
+    outStream.Release();
     RINOK(extractCallback->SetOperationResult(opRes))
   }
   

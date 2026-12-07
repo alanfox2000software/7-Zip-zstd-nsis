@@ -10,14 +10,20 @@ namespace NCompress {
 
 static const UInt32 kBufSize = 1 << 17;
 
-CCopyCoderBase::~CCopyCoderBase() throw()
+CCopyCoder::~CCopyCoder()
 {
   ::MidFree(_buf);
 }
 
-Z7_NO_INLINE
-HRESULT CCopyCoderBase::Code(ISequentialInStream *inStream, ISequentialOutStream *outStream,
-    const UInt64 *outSize, ICompressProgressInfo *progress) throw()
+Z7_COM7F_IMF(CCopyCoder::SetFinishMode(UInt32 /* finishMode */))
+{
+  return S_OK;
+}
+
+Z7_COM7F_IMF(CCopyCoder::Code(ISequentialInStream *inStream,
+    ISequentialOutStream *outStream,
+    const UInt64 * /* inSize */, const UInt64 *outSize,
+    ICompressProgressInfo *progress))
 {
   if (!_buf)
   {
@@ -101,24 +107,10 @@ HRESULT CCopyCoderBase::Code(ISequentialInStream *inStream, ISequentialOutStream
   }
 }
 
-
-Z7_COM7F_IMF(CCopyCoder::Code(ISequentialInStream *inStream,
-    ISequentialOutStream *outStream,
-    const UInt64 * /* inSize */, const UInt64 *outSize,
-    ICompressProgressInfo *progress))
-{
-  return Coder.Code(inStream, outStream, outSize, progress);
-}
-
-Z7_COM7F_IMF(CCopyCoder::SetFinishMode(UInt32 /* finishMode */))
-{
-  return S_OK;
-}
-
 Z7_COM7F_IMF(CCopyCoder::SetInStream(ISequentialInStream *inStream))
 {
   _inStream = inStream;
-  Coder.TotalSize = 0;
+  TotalSize = 0;
   return S_OK;
 }
 
@@ -132,7 +124,7 @@ Z7_COM7F_IMF(CCopyCoder::Read(void *data, UInt32 size, UInt32 *processedSize))
 {
   UInt32 realProcessedSize = 0;
   HRESULT res = _inStream->Read(data, size, &realProcessedSize);
-  Coder.TotalSize += realProcessedSize;
+  TotalSize += realProcessedSize;
   if (processedSize)
     *processedSize = realProcessedSize;
   return res;
@@ -140,22 +132,22 @@ Z7_COM7F_IMF(CCopyCoder::Read(void *data, UInt32 size, UInt32 *processedSize))
 
 Z7_COM7F_IMF(CCopyCoder::GetInStreamProcessedSize(UInt64 *value))
 {
-  *value = Coder.TotalSize;
+  *value = TotalSize;
   return S_OK;
 }
 
-
-HRESULT CopyStream(ISequentialInStream *inStream, ISequentialOutStream *outStream, ICompressProgressInfo *progress) throw()
+HRESULT CopyStream(ISequentialInStream *inStream, ISequentialOutStream *outStream, ICompressProgressInfo *progress)
 {
-  CCopyCoderBase copyCoder;
-  return copyCoder.Code(inStream, outStream, NULL, progress);
+  CMyComPtr<ICompressCoder> copyCoder = new CCopyCoder;
+  return copyCoder->Code(inStream, outStream, NULL, NULL, progress);
 }
 
-HRESULT CopyStream_ExactSize(ISequentialInStream *inStream, ISequentialOutStream *outStream, UInt64 size, ICompressProgressInfo *progress) throw()
+HRESULT CopyStream_ExactSize(ISequentialInStream *inStream, ISequentialOutStream *outStream, UInt64 size, ICompressProgressInfo *progress)
 {
-  CCopyCoderBase copyCoder;
-  RINOK(copyCoder.Code(inStream, outStream, &size, progress))
-  return copyCoder.TotalSize == size ? S_OK : E_FAIL;
+  NCompress::CCopyCoder *copyCoderSpec = new NCompress::CCopyCoder;
+  CMyComPtr<ICompressCoder> copyCoder = copyCoderSpec;
+  RINOK(copyCoder->Code(inStream, outStream, NULL, &size, progress))
+  return copyCoderSpec->TotalSize == size ? S_OK : E_FAIL;
 }
 
 }

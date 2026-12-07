@@ -18,12 +18,6 @@ struct CFolder
   UInt16 NumDataBlocks; // number of CFDATA blocks in this folder
   Byte MethodMajor;
   Byte MethodMinor;
-
-  bool Is_Method_EqualTo(const CFolder &f) const
-  {
-    return MethodMajor == f.MethodMajor
-        && MethodMinor == f.MethodMinor;
-  }
   
   Byte GetMethod() const { return (Byte)(MethodMajor & 0xF); }
 };
@@ -34,7 +28,8 @@ struct CItem
   UInt32 Offset;
   UInt32 Size;
   UInt32 Time;
-  UInt16 FolderIndex;
+  unsigned FolderIndex;
+  UInt16 Flags;
   UInt16 Attributes;
   
   UInt64 GetEndOffset() const { return (UInt64)Offset + Size; }
@@ -53,7 +48,7 @@ struct CItem
   }
   // in:  (numFolders > 0) is expected
   // out: (returned_value >= 0) is expected
-  unsigned GetFolderIndex(const unsigned numFolders) const
+  int GetFolderIndex(unsigned numFolders) const
   {
     const unsigned folderIndex = FolderIndex;
     switch (folderIndex)
@@ -62,9 +57,9 @@ struct CItem
       case NHeader::NFolderIndex::kContinuedPrevAndNext:
         return 0;
       case NHeader::NFolderIndex::kContinuedToNext:
-        return numFolders - 1;
+        return (int)numFolders - 1;
       default:
-        return folderIndex;
+        return (int)folderIndex;
     }
   }
 };

@@ -8,10 +8,10 @@ through old commits or downloading replacement artwork again.
 ## Upstream sync record
 
 - Source: <https://github.com/mcmilk/7-Zip-zstd>
-- Branch: `master`
-- Revision: `c3a1dc5d257629e22f092cbd639263ea69f6a680`
-- Upstream commit: `update zstd (v.1.6.0)`, 24 November 2026
-- Version at this revision: **26.06 ZS v1.6.0 R1**
+- Release tag: [`v26.05-v1.5.7-R1`](https://github.com/mcmilk/7-Zip-zstd/tree/v26.05-v1.5.7-R1)
+- Revision: `07f03a46ef7642bf9ace70070d8874d2b92b4e70`
+- Upstream commit: `version bump (release v26.05-v1.5.7-R1)`, 2 November 2026
+- Version at this revision: **26.05 ZS v1.5.7 R1**
 - Sync performed: 7 December 2026
 - Resource snapshot: fork commit `5bcff0268a9d1da3f27b15afa813a709a31fa14d`
 

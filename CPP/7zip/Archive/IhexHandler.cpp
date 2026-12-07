@@ -456,9 +456,8 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
 
   for (i = 0;; i++)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = lps2->OutSize;
-    RINOK(lps2->SetCur())
+    lps->InSize = lps->OutSize;
+    RINOK(lps->SetCur())
     if (i >= numItems)
       break;
     const UInt32 index = allFilesMode ? i : indices[i];

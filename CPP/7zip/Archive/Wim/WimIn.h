@@ -663,7 +663,7 @@ struct CMidBuf
 
 class CUnpacker
 {
-  NCompress::CCopyCoderBase copyCoder;
+  CMyComPtr2<ICompressCoder, NCompress::CCopyCoder> copyCoder;
   CMyUniquePtr<NCompress::NLzx::CDecoder> lzxDecoder;
   CMyUniquePtr<NCompress::NLzms::CDecoder> lzmsDecoder;
 

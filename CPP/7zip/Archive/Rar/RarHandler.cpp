@@ -1492,10 +1492,9 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
       currentImportantTotalUnPacked += currentUnPackSize,
       currentImportantTotalPacked += currentPackSize)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = currentImportantTotalPacked;
-    lps2->OutSize = currentImportantTotalUnPacked;
-    RINOK(lps2->SetCur())
+    lps->InSize = currentImportantTotalPacked;
+    lps->OutSize = currentImportantTotalUnPacked;
+    RINOK(lps->SetCur())
 
     if (i >= importantIndexes.Size())
       break;

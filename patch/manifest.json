@@ -1,6 +1,6 @@
 {
   "upstream_repository": "https://github.com/mcmilk/7-Zip-zstd",
-  "upstream_commit": "c3a1dc5d257629e22f092cbd639263ea69f6a680",
+  "upstream_commit": "07f03a46ef7642bf9ace70070d8874d2b92b4e70",
   "fork_resource_commit": "5bcff0268a9d1da3f27b15afa813a709a31fa14d",
   "original_commits": {
     "nsis": "e8e2a3dd4",
@@ -241,5 +241,6 @@
       "group": "application",
       "sha256": "cfa64bd74f2c980da6f24530d27cc4c2c5e1a2ef5ae10c06485a7cd1ef3bbb6d"
     }
-  ]
+  ],
+  "upstream_tag": "v26.05-v1.5.7-R1"
 }

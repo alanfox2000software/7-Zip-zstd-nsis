@@ -733,10 +733,10 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
   
   for (;;)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = packSize;
-    lps2->OutSize = unpackedSize;
-    RINOK(lps2->SetCur())
+    lps->InSize = packSize;
+    lps->OutSize = unpackedSize;
+
+    RINOK(lps->SetCur())
 
     CItem item;
     

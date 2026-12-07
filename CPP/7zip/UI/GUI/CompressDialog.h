@@ -216,11 +216,11 @@ public:
   void SetNearestSelectComboBox(NWindows::NControl::CComboBox &comboBox, UInt32 value);
 
   void SetLevel2();
-  void SetLevel(bool withMethod=true)
+  void SetLevel()
   {
     SetLevel2();
     EnableMultiCombo(IDC_COMPRESS_LEVEL);
-    if (withMethod) SetMethod();
+    SetMethod();
   }
   
   void SetMethod2(int keepMethodId);

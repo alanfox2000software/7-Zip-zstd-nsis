@@ -646,25 +646,23 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
     if (!IsDir(p, be))
       totalSize += GetSize(p, be);
   }
-  RINOK(extractCallback->SetTotal(totalSize))
-
-  NCompress::CCopyCoderBase copyCoder;
-  CMyComPtr2_Create<ICompressProgressInfo, CLocalProgress> lps;
-  lps->Init(extractCallback, false);
+  extractCallback->SetTotal(totalSize);
 
   UInt64 totalPackSize;
   totalSize = totalPackSize = 0;
   
-  for (i = 0;; i++)
+  NCompress::CCopyCoder *copyCoderSpec = new NCompress::CCopyCoder();
+  CMyComPtr<ICompressCoder> copyCoder = copyCoderSpec;
+
+  CLocalProgress *lps = new CLocalProgress;
+  CMyComPtr<ICompressProgressInfo> progress = lps;
+  lps->Init(extractCallback, false);
+
+  for (i = 0; i < numItems; i++)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = totalPackSize;
-    lps2->OutSize = totalSize;
-    RINOK(lps2->SetCur())
-    if (i >= numItems)
-      break;
-    int res;
-    {
+    lps->InSize = totalPackSize;
+    lps->OutSize = totalSize;
+    RINOK(lps->SetCur())
     CMyComPtr<ISequentialOutStream> outStream;
     const Int32 askMode = testMode ?
         NExtract::NAskMode::kTest :
@@ -694,7 +692,7 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
     if (offset < kHeaderSize)
       curSize = 0;
 
-    res = NExtract::NOperationResult::kDataError;
+    int res = NExtract::NOperationResult::kDataError;
     {
       CMyComPtr<ISequentialInStream> inSeqStream;
       HRESULT hres = GetStream(index, &inSeqStream);
@@ -706,10 +704,10 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
       {
         RINOK(hres)
         {
-          hres = copyCoder.Code(inSeqStream, outStream, NULL, lps);
+          hres = copyCoder->Code(inSeqStream, outStream, NULL, NULL, progress);
           if (hres == S_OK)
           {
-            if (copyCoder.TotalSize == curSize)
+            if (copyCoderSpec->TotalSize == curSize)
               res = NExtract::NOperationResult::kOK;
           }
           else if (hres == E_NOTIMPL)
@@ -718,7 +716,6 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
             return hres;
         }
       }
-    }
     }
     RINOK(extractCallback->SetOperationResult(res))
   }

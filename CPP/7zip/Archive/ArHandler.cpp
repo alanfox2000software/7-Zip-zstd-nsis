@@ -760,18 +760,21 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
       (item.TextFileIndex >= 0) ?
         (UInt64)_libFiles[(unsigned)item.TextFileIndex].Len() : item.Size;
   }
-  RINOK(extractCallback->SetTotal(totalSize))
+  extractCallback->SetTotal(totalSize);
 
-  NCompress::CCopyCoderBase copyCoder;
+  UInt64 currentTotalSize = 0;
+  
+  CMyComPtr2_Create<ICompressCoder, NCompress::CCopyCoder> copyCoder;
   CMyComPtr2_Create<ICompressProgressInfo, CLocalProgress> lps;
   lps->Init(extractCallback, false);
 
-  UInt64 currentTotalSize = 0;
+  CMyComPtr2_Create<ISequentialInStream, CLimitedSequentialInStream> inStream;
+  inStream->SetStream(_stream);
+
   for (i = 0;; i++)
   {
-    CLocalProgress *lps2 = lps.ClsPtr();
-    lps2->InSize = lps2->OutSize = currentTotalSize;
-    RINOK(lps2->SetCur())
+    lps->InSize = lps->OutSize = currentTotalSize;
+    RINOK(lps->SetCur())
     if (i >= numItems)
       break;
     Int32 opRes;
@@ -804,8 +807,9 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
     else
     {
       RINOK(InStream_SeekSet(_stream, item.GetDataPos()))
-      RINOK(copyCoder.Code(_stream, realOutStream, &item.Size, lps))
-      if (copyCoder.TotalSize != item.Size)
+      inStream->Init(item.Size);
+      RINOK(copyCoder.Interface()->Code(inStream, realOutStream, NULL, NULL, lps))
+      if (copyCoder->TotalSize != item.Size)
         opRes = NExtract::NOperationResult::kDataError;
     }
    }

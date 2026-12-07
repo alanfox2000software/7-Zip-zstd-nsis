@@ -3,8 +3,10 @@ REM Build some release of 7-Zip ZS
 
 SET COPYCMD=/Y /B
 SET COPTS=-m0=lzma -mx9 -ms=on -mf=bcj2
-SET URL=https://www.7-zip.org/a/7z2603.exe
-SET VERSION=26.03
+@REM use GH mirror instead of https://www.7-zip.org/a/7z2605.exe (may be unresolvable) ...
+SET URL=https://github.com/ip7z/7zip/releases/download/26.05/7z2605.exe
+
+SET VERSION=26.05
 SET SZIP="C:\Program Files\7-Zip\7z.exe"
 SET LURL=https://raw.githubusercontent.com/mcmilk/7-Zip-zstd/master/CPP/7zip/Bundles
 
@@ -77,6 +79,15 @@ call :doit x64-ndm   "%WD%\bin-x86-ndm\7-zip.dll"  "%WD%\bin-x64-ndm"   "tc7z64.
 
 call :doit arm64     ""                            "%WD%\bin-arm64"     "tc7zArm64.dll"
 call :doit arm64-ndm ""                            "%WD%\bin-arm64-ndm" "tc7zArm64.dll"
+
+REM SFX-Setup Files
+mkdir sfx-setup-%ARCH%
+FOR %%f IN (7zS 7zSD) DO (
+  copy %BIN%\%%f.sfx sfx-setup-%ARCH%\%%f.sfx
+)
+cd sfx-setup-%ARCH%
+%SZIP% a ..\Sfx-Setup-%ARCH%.7z %COPTS%
+cd %WD% && rd /S /Q sfx-setup-%ARCH%
 
 REM Total Commander DLL
 cd %WD%\totalcmd

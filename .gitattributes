@@ -6,6 +6,9 @@
 *.ico binary
 *.bmp binary
 
+# Keep generated patch context (including upstream whitespace) intact.
+patch/*.patch text eol=lf whitespace=-blank-at-eol
+
 # Visual Studio
 *.dsp text eol=crlf
 *.dsw text eol=crlf

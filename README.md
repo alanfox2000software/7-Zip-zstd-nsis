@@ -1,6 +1,16 @@
 
 # README
 
+## NSIS and Windows icon customizations in this fork
+
+This fork uses [mcmilk/7-Zip-zstd v26.05-v1.5.7-R1](https://github.com/mcmilk/7-Zip-zstd/tree/v26.05-v1.5.7-R1)
+with NSIS script decompilation (`[NSIS].nsi`), Windows 11-style archive icons,
+high-definition application artwork, and cabinet self-extractor icons.
+See **[patch/README.md](patch/README.md)** for the upstream sync revision, reusable
+source patch and resources, application tool, and future-release instructions.
+
+---
+
 This is the Github Page of [7-Zip] ZS with support of additional Codecs. The library used therefore is located here: [Multithreading Library](https://github.com/mcmilk/zstdmt)
 
 You can install it in two ways:
@@ -16,7 +26,7 @@ You can install it in two ways:
 1. [Zstandard] v1.5.7 is a real-time compression algorithm, providing high compression ratios. It offers a very wide range of compression / speed trade-off, while being backed by a very fast decoder.
    - Levels: 1..22
 
-2. [Brotli] v.1.2.0 is a generic-purpose lossless compression algorithm that compresses data using a combination of a modern variant of the LZ77 algorithm, Huffman coding and 2nd order context modeling, with a compression ratio comparable to the best currently available general-purpose compression methods. It is similar in speed with deflate but offers more dense compression.
+2. [Brotli] v.1.2.1 is a generic-purpose lossless compression algorithm that compresses data using a combination of a modern variant of the LZ77 algorithm, Huffman coding and 2nd order context modeling, with a compression ratio comparable to the best currently available general-purpose compression methods. It is similar in speed with deflate but offers more dense compression.
    - Levels: 0..11
 
 3. [LZ4] v1.10.0 is lossless compression algorithm, providing compression speed at 400 MB/s per core (0.16 Bytes/cycle). It features an extremely fast decoder, with speed in multiple GB/s per core (0.71 Bytes/cycle). A high compression derivative, called LZ4_HC, is available, trading customizable CPU time for compression ratio.
@@ -33,6 +43,31 @@ You can install it in two ways:
 
 6. [Fast LZMA2] v1.0.1 is a LZMA2 compression algorithm, 20% to 100% faster than normal LZMA2 at levels 5 and above, but with a slightly lower compression ratio. It uses a parallel buffered radix matchfinder and some optimizations from Zstandard. The codec uses much less additional memory per thread than standard LZMA2.
    - Levels: 1..9
+   
+### Encryption overview
+1. [7zAES] is the default encryption method of 7-Zip, using AES-256 in CBC mode with SHA-256 based key derivation.
+   - Key derivation: SHA-256 iterative hashing
+   - Authentication: none
+
+2. [XChaCha20] is an extended-nonce variant of the ChaCha20 stream cipher, designed by Daniel J. Bernstein. It provides high-speed encryption with a 256-bit key and 192-bit nonce, offering better security margins than the original ChaCha20.
+   - Key derivation: SHA-256 iterative hashing
+   - Authentication: none
+
+3. [XChaCha20-Poly1305] combines the XChaCha20 stream cipher with the Poly1305 message authentication code, providing both encryption and authenticated encryption (AEAD). This ensures data integrity and authenticity in addition to confidentiality.
+   - Key derivation: SHA-256 iterative hashing
+   - Authentication: Poly1305 MAC
+
+4. [AES+XChaCha20-Poly1305] (AXP) is a cascade cipher that applies AES-256-CTR and XChaCha20 sequentially, with Poly1305 providing authentication.
+   - Key derivation: PBKDF2-HMAC-SHA512 + HKDF-BLAKE2sp
+   - Authentication: Poly1305 MAC
+
+5. [AES+XChaCha20+Ascon] (AXA) is a cascade cipher that applies AES-256-CTR and XChaCha20 sequentially, with Ascon-128a providing authentication. Ascon is the winner of the NIST Lightweight Cryptography standardization project.
+   - Key derivation: PBKDF2-HMAC-SHA512 + HKDF-BLAKE2sp
+   - Authentication: Ascon-128a tag
+
+6. [XChaCha20+AES+AEGIS] (XAA) is a cascade cipher that applies XChaCha20, AES-256-CTR and AEGIS-256 sequentially, with AEGIS-256 providing authentication. AEGIS-256 is specified in RFC 10032 and is built from the AES round function.
+   - Key derivation: PBKDF2-HMAC-SHA512 + HKDF-BLAKE2sp
+   - Authentication: AEGIS-256 tag (256-bit)
 
 ### 7-Zip ZS CLI variants
 
@@ -55,7 +90,7 @@ differently (plugin-capable vs. standalone), which can affect available formats/
 
 The output should look like this:
 ```
-7-Zip 26.03 ZS v1.5.7 R1 : Copyright (c) 1999- Igor Pavlov, 2016- Tino Reichardt, 2022- Sergey G. Brester : 2026-09-05
+7-Zip 26.05 ZS v1.5.7 R1 : Copyright (c) 1999- Igor Pavlov, 2016- Tino Reichardt, 2022- Sergey G. Brester : 2026-11-02
 
 Libs:
  0  c:\Program Files\7-Zip-Zstandard\7z.dll
@@ -100,6 +135,11 @@ Codecs:
  0  ED        21 FLZMA2
  0  EDF  6F10701 7zAES
  0  EDF  6F00181 AES256CBC
+ 0  EDF  6F10702 XChaCha20
+ 0  EDF  6F10703 XChaCha20-Poly1305
+ 0  EDF  6F10704 AES256CTR+XChaCha20-Poly1305
+ 0  EDF  6F10705 AES256CTR+XChaCha20+Ascon
+ 0  EDF  6F10706 XChaCha20+AES+AEGIS
 
 Hashers:
  0   32      202 BLAKE2sp
@@ -148,8 +188,9 @@ Please don’t open a new issue. Instead, contact the antivirus vendor and ask t
 - squashfs files with LZ4 or Zstandard compression can be handled
 - several history settings aren't stored by default, look [here](https://sourceforge.net/p/sevenzip/discussion/45797/thread/dc2ac53d/?limit=25) for some info about that, you can restore original 7-Zip behavior via `tools->options->settings`
 - these hashes can be calculated: CRC32, CRC64, MD2, MD4, MD5, SHA1, SHA256, SHA384, SHA512, SHA3-256, SHA3-384, SHA3-512, XXH32, XXH64, BLAKE2sp, BLAKE3 (lowercase or uppercase)
+- Support for encryption with header encryption (`-mhe=on`), as well as multiple newly added encryption modes: XChaCha20, XChaCha20-Poly1305, AES+XChaCha20-Poly1305, AES+XChaCha20+Ascon, and XChaCha20+AES+AEGIS.
 
-```
+```bash
 7z a archiv.7z -m0=zstd -mx0   Zstandard Fastest Mode, without BCJ preprocessor
 7z a archiv.7z -m0=zstd -mx1   Zstandard Fast mode, with BCJ preprocessor on executables
 7z a archiv.7z -m0=zstd -mx..  ...
@@ -175,6 +216,33 @@ Please don’t open a new issue. Instead, contact the antivirus vendor and ask t
 
 7z x -so test.tar.lz | 7z l -si -ttar
 -> show contents of lzip compressed tar archive test.tar.lz
+
+# AES-256
+7z a archive.7z -ppassword -mhe=on
+7z a archive.7z -ppassword -mhe=on -mem=aes256
+7z a archive.7z -ppassword -mhe=on -mem=aes-256
+
+# XChaCha20
+7z a archive.7z -ppassword -mhe=on -mem=xchacha20
+
+# XChaCha20-Poly1305
+7z a archive.7z -ppassword -mhe=on -mem=xchacha20poly1305
+7z a archive.7z -ppassword -mhe=on -mem=xchacha20-poly1305
+
+# AES+XChaCha20-Poly1305
+7z a archive.7z -ppassword -mhe=on -mem=axp
+7z a archive.7z -ppassword -mhe=on -mem=aesxchacha20poly1305
+7z a archive.7z -ppassword -mhe=on -mem=aes+xchacha20-poly1305
+
+# AES+XChaCha20+Ascon
+7z a archive.7z -ppassword -mhe=on -mem=axa
+7z a archive.7z -ppassword -mhe=on -mem=aesxchacha20ascon
+7z a archive.7z -ppassword -mhe=on -mem=aes+xchacha20+ascon
+
+# XChaCha20+AES+AEGIS
+7z a archive.7z -ppassword -mhe=on -mem=xaa
+7z a archive.7z -ppassword -mhe=on -mem=xchacha20aesaegis
+7z a archive.7z -ppassword -mhe=on -mem=xchacha20+aes+aegis
 ```
 
 ![Explorer inegration](https://mcmilk.de/projects/7-Zip-zstd/Add-To-Archive.png "Add to Archive Dialog with ZSTD options")
@@ -329,15 +397,19 @@ You find this project useful, maybe you consider a donation ;-)
 
 ## Version Information
 
-- 7-Zip ZS Version 26.03 - Release 1
-  - [Brotli] Version 1.2.0
+- 7-Zip ZS Version 26.05 - Release 1
+  - [Brotli] Version 1.2.1
   - [Fast LZMA2] Version 1.0.1
   - [Lizard] Version 2.1
   - [LZ4] Version 1.10.0
   - [LZ5] Version 1.5
   - [Zstandard] Version 1.5.7
+  - [XChaCha20/XChaCha20-Poly1305] Version 1.0.0
+  - [AES+XChaCha20-Poly1305] (AXP) cascade cipher, Version 1.0.0
+  - [AES+XChaCha20+Ascon] (AXA) cascade cipher, Version 1.0.0, Ascon Version 1.3
+  - [XChaCha20+AES+AEGIS] (XAA) cascade cipher, Version 1.0.0
 
-/TR 2026-07-09
+/TR 2026-11-02
 
 ## Notes
 
@@ -352,5 +424,10 @@ We are planning a to use a code signed installer again, https://github.com/mcmil
 [Zstandard]:https://github.com/facebook/zstd/
 [Lizard]:https://github.com/inikep/lizard/
 [Fast LZMA2]:https://github.com/conor42/fast-lzma2
+[XChaCha20/XChaCha20-Poly1305]:https://github.com/fzxx/7-Zip-zstd-crypto
+[AES+XChaCha20-Poly1305]:https://github.com/fzxx/7-Zip-zstd-crypto
+[AES+XChaCha20+Ascon]:https://github.com/fzxx/7-Zip-zstd-crypto
+[XChaCha20+AES+AEGIS]:https://github.com/fzxx/7-Zip-zstd-crypto
 [Codecs.7z]:https://github.com/mcmilk/7-Zip-zstd/releases
 [TotalCmd.7z]:https://github.com/mcmilk/7-Zip-zstd/releases
+

@@ -18,7 +18,7 @@ Z7_CLASS_IMP_COM_1(
 )
   CMyComPtr<ICompressProgressInfo> _progress;
 public:
-  CDecProgress(ICompressProgressInfo *progress): _progress(progress) {}
+  CDecProgress(ICompressProgressInfo *progress Z7_lifetimebound): _progress(progress) {}
 };
 
 Z7_COM7F_IMF(CDecProgress::SetRatioInfo(const UInt64 * /* inSize */, const UInt64 *outSize))
@@ -584,9 +584,29 @@ HRESULT CDecoder::Decode(
       progress2 = new CDecProgress(compressProgress);
 
     ISequentialOutStream *outStreamPointer = outStream;
-    return _mixer->Code(inStreamPointers, &outStreamPointer,
+    const HRESULT codeResult = _mixer->Code(inStreamPointers, &outStreamPointer,
         progress2 ? (ICompressProgressInfo *)progress2 : compressProgress,
         dataAfterEnd_Error);
+
+  #ifndef Z7_NO_CRYPTO
+    if (codeResult == S_OK)
+    {
+      for (i = 0; i < folderInfo.Coders.Size(); i++)
+      {
+        Z7_DECL_CMyComPtr_QI_FROM(
+            ICryptoAuthVerify,
+            authVerify, _mixer->GetCoder(i).GetUnknown())
+        if (authVerify)
+        {
+          Int32 authResult = 0;
+          RINOK(authVerify->CryptoAuthVerify(&authResult))
+          if (authResult != 0)
+            return S_FALSE;
+        }
+      }
+    }
+  #endif
+    return codeResult;
   }
   
   #ifdef USE_MIXER_ST

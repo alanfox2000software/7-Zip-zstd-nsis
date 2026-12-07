@@ -3,7 +3,7 @@
 
 ## NSIS and Windows icon customizations in this fork
 
-This fork uses [mcmilk/7-Zip-zstd v26.05-v1.5.7-R1](https://github.com/mcmilk/7-Zip-zstd/tree/v26.05-v1.5.7-R1)
+This fork uses [mcmilk/7-Zip-zstd](https://github.com/mcmilk/7-Zip-zstd/) latest release
 with NSIS script decompilation (`[NSIS].nsi`), Windows 11-style archive icons,
 high-definition application artwork, and cabinet self-extractor icons.
 See **[patch/README.md](patch/README.md)** for the upstream sync revision, reusable
